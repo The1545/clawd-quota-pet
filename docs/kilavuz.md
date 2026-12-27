@@ -1,5 +1,7 @@
 # Clawd kullanım kılavuzu
 
+Bu kılavuzdaki bildirim, depolama ve kaldırma adımları Linux/KDE içindir. Windows için [Windows kılavuzuna](windows.md) bak.
+
 [← Kurulum](../README.md) · [Telefondan takip](telefon.md) · [Görsel kaynakları](../ATTRIBUTION.md)
 
 ## Masaüstü

@@ -1,14 +1,15 @@
 <div align="center">
 
-<img src="clawd_pet/assets/myclawd/celebrate.gif" width="192" alt="Kutlama yapan Clawd">
+<img src="clawd_pet/web/icon-192.png" width="92" alt="Clawd">
 
 # Clawd Quota Pet
 
 **Claude, Codex ve Antigravity kotalarını masaüstünden takip et.**
 
-[![Sürüm](https://img.shields.io/github/v/release/The1545/clawd-quota-pet?label=s%C3%BCr%C3%BCm&color=68d9c1)](https://github.com/The1545/clawd-quota-pet/releases/latest)
+[![Sürüm 0.2.0](docs/images/version.svg)](https://github.com/The1545/clawd-quota-pet/releases/tag/v0.2.0)
 [![Testler](https://github.com/The1545/clawd-quota-pet/actions/workflows/tests.yml/badge.svg)](https://github.com/The1545/clawd-quota-pet/actions/workflows/tests.yml)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-9894df)
+![Windows x64](https://img.shields.io/badge/Windows-x64-73b7f4)
 ![KDE Plasma](https://img.shields.io/badge/KDE-Plasma-f4ac77)
 
 [**Son sürümü indir**](https://github.com/The1545/clawd-quota-pet/releases/latest) · [Kurulum](#kurulum) · [Telefondan takip](docs/telefon.md) · [Kılavuz](docs/kilavuz.md)
@@ -19,7 +20,7 @@
 
 </div>
 
-Clawd’a tıkladığında her hizmetin kalan kotasını, yenilenmesine ne kadar kaldığını ve yerel sıfırlanma saatini görürsün. Bir araç soru sorduğunda veya izin beklediğinde Clawd elini kaldırır. Baloncuktaki **Aç** düğmesi seni ilgili uygulamaya götürür.
+Clawd’a tıkladığında her hizmetin kalan kotasını, yenilenmesine ne kadar kaldığını ve yerel sıfırlanma saatini görürsün. Bir araç soru sorduğunda veya izin beklediğinde Clawd elini kaldırır. KDE’de baloncuktaki **Aç** düğmesi seni ilgili uygulamaya götürür.
 
 <p align="center">
   <img src="docs/images/clawd-desktop-v28.png" width="32%" alt="Masaüstünde kalan limitler ve aktif Codex kartı">
@@ -33,17 +34,21 @@ Clawd’a tıkladığında her hizmetin kalan kotasını, yenilenmesine ne kadar
 
 İki dönem varsa solda beş saatlik, sağda haftalık **kalan** kota görünür. Örneğin solda **%32** yazıyorsa kısa dönem kotanın yaklaşık üçte biri kalmıştır. Çubuk %40 ve altında turuncuya, %15 ve altında mercan rengine döner. Soluk değer eski bir ölçümü, `—` ise doğrulanamayan bir değeri gösterir.
 
-<div align="center">
-
-| <img src="clawd_pet/assets/myclawd/writing.gif" width="174" alt="Kod yazan Clawd"> | <img src="clawd_pet/assets/myclawd/testing.gif" width="174" alt="Test yapan Clawd"> | <img src="clawd_pet/assets/myclawd/permission.gif" width="174" alt="El kaldıran Clawd"> | <img src="clawd_pet/assets/myclawd/done.gif" width="174" alt="İşi tamamlayan Clawd"> |
-| :---: | :---: | :---: | :---: |
-| Kod yazıyor | Test ediyor | İzin bekliyor | İş bitti |
-
-</div>
+[Clawd’ın animasyonlarını incele →](clawd_pet/assets/myclawd/)
 
 ## Kurulum
 
-Hedef ortam **Bazzite, KDE Plasma ve XWayland**. Python 3.11 veya üzeri, `venv` ve `pip` gerekir. [Sürüm paketini](https://github.com/The1545/clawd-quota-pet/releases/latest) açıp proje klasöründe aşağıdaki komutları çalıştır. Git kullanıyorsan önce depoyu klonlayabilirsin.
+### Windows 10 ve 11 · x64
+
+1. [Windows ZIP paketini indir](https://github.com/The1545/clawd-quota-pet/releases/download/v0.2.0/ClawdQuotaPet-0.2.0-windows-x64.zip).
+2. **Tümünü ayıkla** ile içeriği kalıcı bir klasöre çıkar. `_internal` klasörünü uygulamanın yanında tut.
+3. **ClawdQuotaPet.exe** dosyasını aç. Python pakete dahildir. Kullanacağın hizmetlerin istemcilerini ayrıca kurup oturum aç.
+
+[Windows’ta hesaplar, bildirimler ve kaldırma](docs/windows.md)
+
+### Linux · Bazzite, KDE Plasma ve XWayland
+
+Python 3.11 veya üzeri, `venv` ve `pip` gerekir. [Sürüm paketini](https://github.com/The1545/clawd-quota-pet/releases/latest) açıp proje klasöründe aşağıdaki komutları çalıştır. Git kullanıyorsan önce depoyu klonlayabilirsin.
 
 ```bash
 git clone https://github.com/The1545/clawd-quota-pet.git
@@ -67,9 +72,9 @@ API anahtarı girmen gerekmez. Takip etmek istediğin hizmetin yerel istemcisind
 | --- | --- | --- |
 | Claude | Claude Code CLI | 10 dakika |
 | Codex | Codex CLI ve ChatGPT oturumu | 5 dakika |
-| Antigravity | Antigravity uygulaması veya `agy` | 5 dakika |
+| Antigravity | Windows’ta `agy`, Linux’ta uygulama veya `agy` | 5 dakika |
 
-Codex’in soru ve izin bildirimleri için **Ayarlar → Hooks** bölümünde `attention_hook.py codex` bağlantılarını inceleyip etkinleştir. [Hesaplar ve kota kaynakları](docs/kilavuz.md#hesap-bağlantıları)
+Codex’in soru ve izin bildirimleri için **Ayarlar → Hooks** bölümünde Clawd bağlantılarını inceleyip etkinleştir. [Hesaplar ve kota kaynakları](docs/kilavuz.md#hesap-bağlantıları)
 
 ### Masaüstü kısayolları
 
@@ -80,7 +85,7 @@ Codex’in soru ve izin bildirimleri için **Ayarlar → Hooks** bölümünde `a
 | Sürükleme | Sabitleme kapalıysa Clawd’ı taşır. |
 | `Esc` | Ayarlardan panel görünümüne döner veya paneli kapatır. |
 
-Uygulama menüsüne eklemek için kaynak klasörünü kalıcı bir konuma yerleştir ve sanal ortam etkinken `python -m clawd_pet.install` çalıştır. [Kaldırma](docs/kilavuz.md#kaldırma)
+Linux’ta uygulama menüsüne eklemek için kaynak klasörünü kalıcı bir konuma yerleştir ve sanal ortam etkinken `python -m clawd_pet.install` çalıştır. [Kaldırma](docs/kilavuz.md#kaldırma)
 
 ## Telefondan takip
 

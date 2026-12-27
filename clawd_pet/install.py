@@ -1,5 +1,6 @@
 """User-level launcher installation. No system package changes, no autostart by default."""
 import argparse
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -15,6 +16,9 @@ def desktop_entry():
 
 
 def set_autostart(enabled):
+    if os.name == "nt":
+        from .windows import set_autostart as set_windows_autostart
+        return set_windows_autostart(enabled)
     path = Path.home() / ".config/autostart/clawd-quota-pet.desktop"
     if enabled:
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -24,6 +28,9 @@ def set_autostart(enabled):
 
 
 def install():
+    if os.name == "nt":
+        print("Windows için ClawdQuotaPet.exe veya windows_launcher.py kullanın.")
+        return
     applications = Path.home() / ".local/share/applications"
     applications.mkdir(parents=True, exist_ok=True)
     (applications / "clawd-quota-pet.desktop").write_text(desktop_entry())
@@ -38,6 +45,8 @@ def uninstall():
     install_hooks(remove=True)
     popup_settings(restore=True)
     set_autostart(False)
+    if os.name == "nt":
+        return
     for path in [Path.home() / ".local/share/applications/clawd-quota-pet.desktop",
                  Path.home() / ".local/share/icons/hicolor/scalable/apps/clawd-quota-pet.svg"]:
         path.unlink(missing_ok=True)

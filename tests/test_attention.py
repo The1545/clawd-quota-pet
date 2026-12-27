@@ -2,6 +2,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import time
 import unittest
@@ -39,7 +40,7 @@ class AttentionTests(unittest.TestCase):
         self.assertEqual(json.loads(text)['kind'], 'permission')
 
     def test_hook_exits_silently_without_approval_output(self):
-        result = subprocess.run(['/usr/bin/python3', str(SCRIPT), 'claude'],
+        result = subprocess.run([sys.executable, str(SCRIPT), 'claude'],
             input=json.dumps({'hook_event_name': 'PermissionRequest', 'session_id': 'test'}),
             text=True, capture_output=True, env={**os.environ, 'CLAWD_DATA_DIR': str(self.root)})
         self.assertEqual((result.returncode, result.stdout, result.stderr), (0, '', ''))
@@ -96,7 +97,10 @@ class AttentionTests(unittest.TestCase):
         self.assertEqual(merge(once, 'claude', remove=True), original)
         install_hooks(self.root)
         for path in (self.root/'.claude/settings.json', self.root/'.codex/hooks.json', self.root/'.gemini/config/hooks.json'):
-            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            if os.name == 'posix':
+                self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            else:
+                self.assertTrue(path.is_file())
 
     def test_stale_notifications_not_replayed(self):
         event = self.event(); event['created'] -= 3600

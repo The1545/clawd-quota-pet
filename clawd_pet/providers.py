@@ -15,7 +15,10 @@ import time
 import urllib.error
 import urllib.request
 
+from . import __version__
 from .domain import Snapshot, parse_antigravity, parse_claude, parse_codex, timestamp
+
+CLI_FLAGS = subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0
 
 
 class ProviderError(Exception):
@@ -38,8 +41,17 @@ def retry_after(value, now=None):
 
 
 def executable(name):
-    candidates = [shutil.which(name), str(Path.home() / ".local/bin" / name)]
-    if name == "codex":
+    if os.name == "nt":
+        # Do not look for executables in the current project directory.
+        paths = [p for p in os.get_exec_path() if os.path.isabs(p)]
+        paths.append(str(Path.home() / ".local/bin"))
+        if os.environ.get("APPDATA"):
+            paths.append(str(Path(os.environ["APPDATA"]) / "npm"))
+        candidates = [str(Path(folder) / (name + ext)) for folder in paths
+                      for ext in (".exe", ".cmd", ".bat")]
+    else:
+        candidates = [shutil.which(name), str(Path.home() / ".local/bin" / name)]
+    if name == "codex" and os.name != "nt":
         candidates.append("/usr/lib/chatgpt/resources/codex")
     for candidate in candidates:
         if candidate and os.path.isfile(candidate) and os.access(candidate, os.X_OK):
@@ -103,13 +115,14 @@ def client_error(error):
 class CodexClient:
     def __init__(self):
         self.process = subprocess.Popen([executable("codex"), "app-server"], stdin=subprocess.PIPE,
-                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, bufsize=1)
+                                        stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf-8",
+                                        creationflags=CLI_FLAGS, bufsize=1)
         self.messages = queue.Queue()
         self.seq = 0
         self.reader = threading.Thread(target=self._read, daemon=True)
         self.reader.start()
         try:
-            self.request("initialize", {"clientInfo": {"name": "clawd_quota_pet", "version": "0.1.0"}})
+            self.request("initialize", {"clientInfo": {"name": "clawd_quota_pet", "version": __version__}})
             self.send({"method": "initialized"})
         except Exception:
             self.close()
@@ -214,7 +227,7 @@ def session_stamp(provider):
 
 def claude_session():
     try:
-        data = json.loads(claude_path().read_text()).get("claudeAiOauth") or {}
+        data = json.loads(claude_path().read_text(encoding="utf-8-sig")).get("claudeAiOauth") or {}
     except FileNotFoundError:
         data = {}
     except (OSError, ValueError, AttributeError):
@@ -232,7 +245,7 @@ def fetch_claude():
         if not isinstance(expires, (float, int)) or expires > time.time() * 1000:
             try:
                 payload = request_json("https://api.anthropic.com/api/oauth/usage", token,
-                                       headers={"anthropic-beta": "oauth-2025-04-20", "User-Agent": "clawd-quota-pet/0.1.0"})
+                                       headers={"anthropic-beta": "oauth-2025-04-20", "User-Agent": f"clawd-quota-pet/{__version__}"})
                 return parse_claude(payload, data.get("subscriptionType", ""))
             except ProviderError as exc:
                 if exc.status != "auth":
@@ -243,7 +256,7 @@ def fetch_claude():
         try:
             status = subprocess.run([executable("claude"), "auth", "status", "--json"],
                                     stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                                    stderr=subprocess.DEVNULL, timeout=15)
+                                    stderr=subprocess.DEVNULL, timeout=15, creationflags=CLI_FLAGS)
             if json.loads(status.stdout).get("loggedIn") is False:
                 break
         except (ProviderError, OSError, ValueError, AttributeError, subprocess.TimeoutExpired):
@@ -259,7 +272,7 @@ def antigravity_session():
     for path in [Path.home() / ".gemini/antigravity/antigravity-oauth-token",
                  Path.home() / ".gemini/antigravity-cli/antigravity-oauth-token"]:
         try:
-            data = json.loads(path.read_text())
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
             token = data.get("token") or {}
             if isinstance(token, dict) and token.get("access_token"):
                 candidates.append((timestamp(token.get("expiry")) or 0, path.stat().st_mtime, token))
@@ -271,6 +284,9 @@ def antigravity_session():
 
 
 def antigravity_daemons():
+    if os.name == "nt":
+        # Linux daemon ownership checks rely on /proc. Use the CLI on Windows.
+        return
     root = Path.home() / ".gemini/antigravity/daemon"
     try:
         paths = sorted(root.glob("hub_*.json"), key=lambda path: path.stat().st_mtime, reverse=True)
@@ -314,7 +330,8 @@ def antigravity_cli():
     with tempfile.TemporaryDirectory(prefix="clawd-usage-") as cwd:
         try:
             result = subprocess.run([executable("agy"), "usage", "--json"], cwd=cwd,
-                                    stdin=subprocess.DEVNULL, capture_output=True, timeout=25)
+                                    stdin=subprocess.DEVNULL, capture_output=True, timeout=25,
+                                    creationflags=CLI_FLAGS)
         except subprocess.TimeoutExpired:
             raise ProviderError("offline", "Antigravity yanıtı gecikti.") from None
     if result.returncode:
@@ -354,7 +371,7 @@ def fetch_antigravity():
     try:
         return antigravity_cli()
     except ProviderError as exc:
-        if exc.status != "unavailable":
+        if os.name == "nt" or exc.status != "unavailable":
             raise
     # Compatibility for installations without the native CLI.
     token = antigravity_session()
@@ -370,6 +387,9 @@ def fetch_antigravity():
 
 def start_antigravity():
     """Open the native sign-in surface once, without trusting any project."""
+    if os.name == "nt":
+        from .windows import start_antigravity as start_windows
+        return start_windows()
     if next(antigravity_daemons(), None) is not None:
         return None
     path = Path.home() / ".local/bin/Antigravity/antigravity"

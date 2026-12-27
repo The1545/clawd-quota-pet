@@ -1,4 +1,4 @@
-"""Native KDE/XWayland desktop UI; background requests never block the GUI."""
+"""Windows and KDE desktop UI with background quota checks."""
 
 import argparse
 from dataclasses import replace
@@ -20,7 +20,7 @@ from PySide6.QtWidgets import QApplication, QWidget
 
 from .domain import Snapshot
 from .mobile import create_pairing, export_status, pop_pairing_request, pop_pet_action
-from .providers import CodexClient, ProviderError, executable, fetch, session_stamp, start_antigravity
+from .providers import CLI_FLAGS, CodexClient, ProviderError, executable, fetch, session_stamp, start_antigravity
 from .storage import Store, read_json
 from .polling import PollSchedule
 
@@ -284,12 +284,13 @@ class Controller(QObject):
         for key, snap in self.snapshots.items():
             self.panel.cards[key].update_snapshot(snap)
         self.native_antigravity = None
-        if not args.no_network:
+        if not args.no_network and os.name != "nt":
             try:
                 from .integrations import install_hooks
                 install_hooks()
             except (OSError, ValueError):
                 pass
+        if not args.no_network:
             self.refresh()
         if args.panel:
             self.toggle_panel()
@@ -434,6 +435,11 @@ class Controller(QObject):
         self.panel.freshness.setText(datetime.fromtimestamp(latest).strftime("Son ölçüm · %H:%M") if latest else "")
 
     def tick(self):
+        if self.app.platformName() == "windows" and not self.args.screenshot:
+            from .windows import fullscreen_active
+            active = fullscreen_active()
+            if self.fullscreen != active:
+                self.fullscreen_changed(active)
         if self.panel.isVisible():
             for card in self.panel.cards.values():
                 card.tick()
@@ -554,6 +560,9 @@ class Controller(QObject):
 
     @staticmethod
     def autostart_enabled():
+        if os.name == "nt":
+            from .windows import autostart_enabled
+            return autostart_enabled()
         return (Path.home() / ".config/autostart/clawd-quota-pet.desktop").exists()
 
     def set_autostart(self, enabled):
@@ -588,7 +597,8 @@ class Controller(QObject):
             try:
                 if provider == "claude":
                     process = subprocess.Popen([executable("claude"), "auth", "login", "--claudeai"],
-                                               stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                                               stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                               creationflags=CLI_FLAGS)
                     self.login_processes[provider] = process
                     code = process.wait(timeout=600)
                     message = "" if code == 0 else "Giriş tamamlanmadı. Yeniden deneyebilirsin."
@@ -601,7 +611,10 @@ class Controller(QObject):
                     host = urlparse(url).hostname or ""
                     if urlparse(url).scheme != "https" or not any(host == domain or host.endswith("." + domain) for domain in ["openai.com", "chatgpt.com"]):
                         raise ProviderError("error", "Giriş adresi doğrulanamadı.")
-                    subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    if os.name == "nt":
+                        os.startfile(url)
+                    else:
+                        subprocess.Popen(["xdg-open", url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                     deadline = time.monotonic() + 600
                     message = "Giriş zaman aşımına uğradı."
                     while time.monotonic() < deadline:
@@ -658,14 +671,19 @@ def main():
     parser.add_argument("--screenshot", type=Path, help="Paneli PNG olarak kaydet (test)")
     parser.add_argument("--quit-after", type=int, help="Belirtilen saniye sonra çık (test)")
     args = parser.parse_args()
-    if os.environ.get("QT_QPA_PLATFORM") != "offscreen":
+    if sys.platform.startswith("linux") and os.environ.get("QT_QPA_PLATFORM") != "offscreen":
         os.environ["QT_QPA_PLATFORM"] = "xcb"
     app = QApplication(sys.argv[:1])
     app.setApplicationName("Clawd Quota Pet")
     app.setDesktopFileName("clawd-quota-pet")
     app.setWindowIcon(icon())
     app.setQuitOnLastWindowClosed(False)
-    server_name = "clawd-quota-pet-" + str(os.getuid())
+    if os.name == "nt":
+        import hashlib
+        user_id = hashlib.sha256(str(Path.home()).casefold().encode()).hexdigest()[:20]
+    else:
+        user_id = str(os.getuid())
+    server_name = "clawd-quota-pet-" + user_id
     if not args.screenshot:
         socket = QLocalSocket()
         socket.connectToServer(server_name)

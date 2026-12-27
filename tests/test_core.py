@@ -84,7 +84,8 @@ class StorageTests(unittest.TestCase):
         store = Store()
         store.save_snapshot(Snapshot('codex', 'ok', 'plus', [Quota('q', 'Kota', 25)], time.time()))
         path = Path(self.temp.name) / 'quotas.json'
-        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        if os.name == 'posix':
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
         self.assertEqual(Store().cached['codex'].status, 'cached')
         store.save_snapshot(Snapshot('codex', 'auth'))
         self.assertNotIn('codex', Store().cached)

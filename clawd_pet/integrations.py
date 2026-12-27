@@ -3,6 +3,8 @@ import argparse
 import json
 from pathlib import Path
 import shlex
+import os
+import sys
 import subprocess
 
 from .storage import write_json
@@ -11,6 +13,9 @@ SCRIPT = Path(__file__).with_name('attention_hook.py').resolve()
 
 
 def command(provider):
+    if os.name == 'nt':
+        args = ['--hook'] if getattr(sys, 'frozen', False) else [str(SCRIPT)]
+        return subprocess.list2cmdline([sys.executable, *args, provider])
     return '/usr/bin/python3 ' + shlex.quote(str(SCRIPT)) + ' ' + provider
 
 
@@ -73,7 +78,9 @@ def install_hooks(home=None, remove=False):
     paths = {'claude': home/'.claude/settings.json', 'codex': home/'.codex/hooks.json',
              'antigravity': home/'.gemini/config/hooks.json'}
     for provider, path in paths.items():
-        existing = json.loads(path.read_text()) if path.exists() else {}
+        if remove and not path.exists():
+            continue
+        existing = json.loads(path.read_text(encoding='utf-8-sig')) if path.exists() else {}
         updated = merge(existing, provider, remove)
         if existing == updated:
             continue
@@ -86,6 +93,8 @@ def install_hooks(home=None, remove=False):
 
 
 def popup_settings(restore=False):
+    if os.name == 'nt':
+        return
     from .storage import data_dir, read_json
     backup = data_dir()/'popup-settings.json'
     state = read_json(backup, {})

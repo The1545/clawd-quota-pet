@@ -4,10 +4,11 @@ from pathlib import Path
 import tempfile
 
 from .domain import Snapshot
+from .paths import data_path
 
 
 def data_dir():
-    root = Path(os.environ.get("CLAWD_DATA_DIR", Path(os.environ.get("XDG_DATA_HOME", Path.home() / ".local/share")) / "clawd-quota-pet"))
+    root = data_path()
     root.mkdir(mode=0o700, parents=True, exist_ok=True)
     return root
 
@@ -17,7 +18,7 @@ def write_json(path, value):
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     fd, temporary = tempfile.mkstemp(prefix=".clawd-", dir=path.parent)
     try:
-        with os.fdopen(fd, "w") as output:
+        with os.fdopen(fd, "w", encoding="utf-8") as output:
             json.dump(value, output, ensure_ascii=False, indent=2, allow_nan=False)
         os.replace(temporary, path)
     finally:
@@ -27,7 +28,7 @@ def write_json(path, value):
 
 def read_json(path, default=None):
     try:
-        return json.loads(Path(path).read_text())
+        return json.loads(Path(path).read_text(encoding="utf-8-sig"))
     except (OSError, ValueError):
         return default
 

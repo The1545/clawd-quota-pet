@@ -138,7 +138,7 @@ class AttentionMonitor(QObject):
         self.timer.timeout.connect(self.poll)
         self.timer.start(700)
         self.process = None
-        if desktop:
+        if desktop and os.name != 'nt':
             self.process = QProcess(self)
             self.process.setProgram('busctl')
             self.process.setArguments(['--user', '--json=short',
@@ -187,7 +187,12 @@ class AttentionMonitor(QObject):
 
     @staticmethod
     def _pid_alive(pid):
-        return isinstance(pid, int) and pid > 0 and os.path.exists(f'/proc/{pid}')
+        if not isinstance(pid, int) or pid <= 0:
+            return False
+        if os.name == 'nt':
+            from .windows import pid_alive
+            return pid_alive(pid)
+        return os.path.exists(f'/proc/{pid}')
 
     def accept(self, event):
         if not isinstance(event, dict) or event.get('provider') not in NAMES:
@@ -286,7 +291,7 @@ class AttentionMonitor(QObject):
         for path in paths:
             try:
                 if not path.is_symlink() and path.stat().st_size <= 4096:
-                    events.append(json.loads(path.read_text()))
+                    events.append(json.loads(path.read_text(encoding='utf-8-sig')))
                 path.unlink()
             except (OSError, ValueError):
                 continue
@@ -424,7 +429,7 @@ class AttentionMonitor(QObject):
                 if prev and prev['size'] == stat.st_size and prev['mtime_ns'] == stat.st_mtime_ns:
                     entry = prev
                 else:
-                    data = json.loads(path.read_text())
+                    data = json.loads(path.read_text(encoding='utf-8-sig'))
                     sid = str(data.get('sessionId', ''))
                     pid = data.get('pid')
                     status = str(data.get('status', ''))

@@ -1,5 +1,7 @@
 # Telefondan takip
 
+Windows paketinde ilk adım için [Windows sunucu komutunu](windows.md#telefonda-görüntüleme) kullan.
+
 [← Clawd Quota Pet](../README.md) · [Masaüstü kılavuzu](kilavuz.md)
 
 Bilgisayardaki Clawd ölçümleri alır, telefon aynı verileri gösterir. Masaüstü uygulamasını açık tut. Aşağıdaki örneklerde `usage.example.com` yerine kendi HTTPS alan adını kullan.

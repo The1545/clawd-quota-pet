@@ -44,7 +44,7 @@ def make_app(root=None, origin='https://usage.example.com'):
 
     def sessions():
         try:
-            records = json.loads((root/'mobile-sessions.json').read_text())
+            records = json.loads((root/'mobile-sessions.json').read_text(encoding='utf-8'))
             if not isinstance(records, dict) or not all(type(v) in (int, float) for v in records.values()):
                 raise ValueError
         except FileNotFoundError:

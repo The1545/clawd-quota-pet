@@ -8,6 +8,11 @@ import tempfile
 import time
 import uuid
 
+if __package__:
+    from .paths import data_path
+else:
+    from paths import data_path
+
 
 def classify_activity(tool_name, tool_input):
     """Map tool metadata in memory to a safe enum; never persist commands, paths or URLs."""
@@ -115,7 +120,7 @@ def normalize(provider, data):
 
 
 def publish(event, root=None):
-    root = Path(root or os.environ.get('CLAWD_DATA_DIR', Path(os.environ.get('XDG_DATA_HOME', Path.home()/'.local/share'))/'clawd-quota-pet'))
+    root = Path(root) if root is not None else data_path()
     inbox = root / 'attention-events'
     inbox.mkdir(parents=True, exist_ok=True, mode=0o700)
     # Only tiny normalized metadata reaches disk, never the input payload.

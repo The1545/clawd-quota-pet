@@ -1,5 +1,6 @@
 """Compact quota popover: measured limits first, secondary controls in the menu."""
 from datetime import datetime
+import os
 
 from PySide6.QtCore import QSize, QEasingCurve, QPoint, QParallelAnimationGroup, QPropertyAnimation, QRectF, Qt, QTimer
 from PySide6.QtGui import QColor, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap
@@ -637,9 +638,10 @@ class MiniBubble(QWidget):
         self.label.setTextFormat(Qt.PlainText)
         self.label.setWordWrap(True)
         layout.addWidget(self.label, 1)
-        open_button = QPushButton('Aç')
-        open_button.clicked.connect(controller.open_attention)
-        layout.addWidget(open_button)
+        if os.name != "nt":
+            open_button = QPushButton('Aç')
+            open_button.clicked.connect(controller.open_attention)
+            layout.addWidget(open_button)
         dismiss = QPushButton('×')
         dismiss.setObjectName('plain')
         dismiss.setFixedSize(20, 24)
