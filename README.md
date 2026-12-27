@@ -34,7 +34,15 @@ Clawd’a tıkladığında her hizmetin kalan kotasını, yenilenmesine ne kadar
 
 İki dönem varsa solda beş saatlik, sağda haftalık **kalan** kota görünür. Örneğin solda **%32** yazıyorsa kısa dönem kotanın yaklaşık üçte biri kalmıştır. Çubuk %40 ve altında turuncuya, %15 ve altında mercan rengine döner. Soluk değer eski bir ölçümü, `—` ise doğrulanamayan bir değeri gösterir.
 
-[Clawd’ın animasyonlarını incele →](clawd_pet/assets/myclawd/)
+<div align="center">
+
+| <img src="clawd_pet/assets/myclawd/writing.gif" width="174" alt="Kod yazan Clawd"> | <img src="clawd_pet/assets/myclawd/testing.gif" width="174" alt="Test yapan Clawd"> | <img src="clawd_pet/assets/myclawd/permission.gif" width="174" alt="El kaldıran Clawd"> | <img src="clawd_pet/assets/myclawd/done.gif" width="174" alt="İşi tamamlayan Clawd"> |
+| :---: | :---: | :---: | :---: |
+| Kod yazıyor | Test ediyor | İzin bekliyor | İş bitti |
+
+</div>
+
+[Tüm animasyonları incele →](clawd_pet/assets/myclawd/)
 
 ## Kurulum
 
