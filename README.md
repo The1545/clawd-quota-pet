@@ -8,9 +8,11 @@
 
 [![Sürüm 0.2.0](docs/images/version.svg)](https://github.com/The1545/clawd-quota-pet/releases/tag/v0.2.0)
 [![Testler](https://github.com/The1545/clawd-quota-pet/actions/workflows/tests.yml/badge.svg)](https://github.com/The1545/clawd-quota-pet/actions/workflows/tests.yml)
-![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-9894df)
-![Windows x64](https://img.shields.io/badge/Windows-x64-73b7f4)
-![KDE Plasma](https://img.shields.io/badge/KDE-Plasma-f4ac77)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-9894df)](#kurulum)
+[![PySide6 6.8+](https://img.shields.io/badge/PySide6-6.8%2B-68d9c1)](pyproject.toml)
+[![Windows x64](https://img.shields.io/badge/Windows-x64-73b7f4)](docs/windows.md)
+[![KDE Plasma](https://img.shields.io/badge/KDE-Plasma-f4ac77)](#linux--bazzite-kde-plasma-ve-xwayland)
+[![Mobil PWA](https://img.shields.io/badge/Mobil-PWA-9894df)](docs/telefon.md)
 
 [**Son sürümü indir**](https://github.com/The1545/clawd-quota-pet/releases/latest) · [Kurulum](#kurulum) · [Telefondan takip](docs/telefon.md) · [Kılavuz](docs/kilavuz.md)
 
