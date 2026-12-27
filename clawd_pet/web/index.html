@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#16172e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Clawd">
+  <meta name="referrer" content="no-referrer">
+  <title>Clawd · Limitler</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css?v=28">
+</head>
+<body>
+  <div class="scroll-root">
+  <div id="ptr" class="ptr" aria-hidden="true"><span id="ptr-icon" class="ptr-icon">↻</span></div>
+  <main class="shell">
+    <section id="loading-view" class="view center" aria-live="polite">
+      <div class="pet-stage">
+        <img class="pet-sprite-crop" src="/assets/idle.gif" alt="Clawd">
+      </div>
+      <p class="muted">Bağlantı kontrol ediliyor…</p>
+    </section>
+
+    <section id="pair-view" class="view hidden" aria-labelledby="pair-title">
+      <div class="pair-card">
+        <div class="scene pair-scene">
+          <div class="speech">Merhaba!</div>
+          <div class="pet-stage">
+            <img class="pet-sprite-crop" src="/assets/idle.gif" alt="Clawd">
+          </div>
+        </div>
+        <div class="pair-body">
+          <h1 id="pair-title">Clawd’ı telefonuna bağla</h1>
+          <p class="pair-copy">Limitlerini görmek için bilgisayarındaki Clawd’a eşleştirme isteği gönder.</p>
+          <button id="request-code-btn" type="button" class="btn-primary">Bilgisayardan onay iste</button>
+          <p id="pair-info" class="form-info hidden" role="status"></p>
+          <form id="pair-form" class="pair-form" autocomplete="off">
+            <label for="pair-code">veya eşleştirme kodunu gir</label>
+            <input id="pair-code" name="code" type="text" inputmode="numeric"
+              autocomplete="one-time-code" maxlength="11" placeholder="0000 0000" required>
+            <button id="pair-submit" type="submit" class="btn-secondary">Eşleştir</button>
+          </form>
+          <p id="pair-error" class="form-error hidden" role="alert"></p>
+          <p class="pair-hint">Kod 5 dakika geçerli.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="app-view" class="view hidden">
+      <header class="scene hero">
+        <div class="hero-top">
+          <div class="brand">
+            <h1>Clawd</h1>
+            <span class="connection"><span id="state-dot" class="dot"></span><span id="state-sub">Bağlanıyor</span></span>
+          </div>
+          <div class="actions">
+            <button id="refresh-btn" type="button" class="icon-btn" title="Yenile" aria-label="Limitleri yenile">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4v6h-6M4 20v-6h6M4 10a8.25 8.25 0 0 1 14-4l2 3m0 5a8.25 8.25 0 0 1-14 4l-2-3"/></svg>
+            </button>
+            <button id="logout-btn" type="button" class="icon-btn" title="Çıkış" aria-label="Cihaz bağlantısını kes">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m6-13 5 5-5 5m-7-5h12"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="state-label" class="speech" role="status">Dinleniyor</div>
+        <div id="pet-visual" class="pet-visual" role="button" tabindex="0" aria-label="Clawd’a dokunarak uyandır, çift dokunarak uyut" title="Dokunarak uyandır, çift dokunarak uyut">
+          <img id="pet-sprite" src="/assets/idle-doze.gif" alt="Clawd">
+        </div>
+      </header>
+
+      <div id="attention-banner" class="attention hidden" role="status">
+        <span class="attention-dot"></span>
+        <div class="attention-text">
+          <strong id="attention-title"></strong>
+          <span id="attention-desc"></span>
+        </div>
+      </div>
+
+      <div id="offline-banner" class="banner-note hidden" role="status">
+        Bilgisayar şu an çevrimdışı · son kaydedilen ölçüm gösteriliyor.
+      </div>
+
+      <div class="section-heading">
+        <h2>Kalan limitler</h2>
+        <span id="freshness" class="muted"></span>
+      </div>
+      <div id="cards" class="cards"></div>
+
+      <footer id="footer" class="footer hidden">
+        <span id="conn-error" class="muted error-inline hidden"></span>
+      </footer>
+    </section>
+  </main>
+  </div>
+
+  <script src="/app.js?v=28" defer></script>
+</body>
+</html>

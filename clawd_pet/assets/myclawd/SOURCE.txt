@@ -1,0 +1,10 @@
+Source: https://github.com/CodeChrisB/MyClawd
+Website: https://codechrisb.github.io/MyClawd/#legal
+Retrieved: 2026-12-21
+Files: sets/{idle,idle-doze,idle-yawn,ask,thinking}/loop.gif
+
+Published use statement (index.html, Legal):
+"Free to use. Every GIF here is free to use, for fun and non-commercial projects."
+
+Fan project, not affiliated with, endorsed or sponsored by Anthropic.
+Clawd, Claude and Claude Code are Anthropic's names and marks.
