@@ -2,10 +2,6 @@
 
 Bazzite / KDE Plasma / Wayland kullanan bu bilgisayar için Python + PySide6 ile hazırlanmış küçük masaüstü arkadaşı. Clawd’a tıklandığında Claude, Codex ve Antigravity aboneliklerinin **kalan** yüzdeleri ve sıfırlanma süreleri açılır.
 
-## Geliştirici ve yapay zekâ desteği
-
-Clawd Quota Pet’i [The1545](https://github.com/The1545), **Google Antigravity**, **OpenAI Codex** ve **Anthropic Claude** desteğiyle geliştirdi.
-
 ## Çalıştırma
 
 Bu bilgisayarın sistem Python’unda PySide6 hazırdır:
